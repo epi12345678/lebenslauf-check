@@ -1,203 +1,167 @@
-"use client";
+import Link from "next/link";
+import Container from "@/components/Container";
+import Button from "@/components/ui/Button";
 
-import { useMemo, useState } from "react";
-
-type AnalyzeResult = {
-  mode: "analyze";
-  ats_score?: number;
-  fehlende_keywords?: string[];
-  verbesserungen?: string[];
-  optimierte_bullets?: { alt: string; neu: string }[];
-  kurzes_profil?: string;
-  error?: string;
-  details?: string;
-};
-
-type RewriteResult = {
-  mode: "rewrite";
-  rewritten_cv?: string;
-  error?: string;
-  details?: string;
-};
-
-type ApiResult = AnalyzeResult | RewriteResult;
-
-export default function Home() {
-  const [cvText, setCvText] = useState("");
-  const [jobText, setJobText] = useState("");
-  const [loading, setLoading] = useState<"analyze" | "rewrite" | null>(null);
-  const [result, setResult] = useState<ApiResult | null>(null);
-
-  const canRun = useMemo(() => cvText.trim().length > 0 && jobText.trim().length > 0, [cvText, jobText]);
-
-  async function callApi(mode: "analyze" | "rewrite") {
-    setLoading(mode);
-    setResult(null);
-
-    try {
-      const res = await fetch("/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cvText, jobText, mode }),
-      });
-
-      const data = (await res.json()) as ApiResult;
-
-      if (!res.ok) {
-        setResult({ mode, error: (data as any)?.error ?? "Fehler", details: (data as any)?.details } as any);
-        return;
-      }
-
-      setResult(data);
-    } catch (e: any) {
-      setResult({ mode, error: "Netzwerkfehler", details: String(e?.message ?? e) } as any);
-    } finally {
-      setLoading(null);
-    }
-  }
-
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <main className="min-h-screen bg-zinc-950 text-zinc-100">
-      <div className="mx-auto max-w-5xl px-4 py-10">
-        <div className="mb-8">
-          <h1 className="text-3xl font-semibold">Lebenslauf-Check (MVP)</h1>
-          <p className="mt-2 text-zinc-300">
-            Füge Lebenslauf + Stellenanzeige ein. Kostenlos: Analyse. Premium: kompletter Rewrite.
+    <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+      <div className="text-white font-semibold">{title}</div>
+      <div className="mt-2 text-white/70 text-sm leading-relaxed">{children}</div>
+    </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <div>
+      {/* HERO */}
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.10),transparent_55%)]" />
+        <Container>
+          <div className="py-16 md:py-24">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs text-white/70">
+              <span className="h-2 w-2 rounded-full bg-green-400" />
+              Live MVP auf Vercel – jetzt testen
+            </div>
+
+            <h1 className="mt-6 text-4xl md:text-6xl font-bold tracking-tight">
+              Lebenslauf-Check, der dich{" "}
+              <span className="text-white/70">zur Stelle matcht</span>
+            </h1>
+
+            <p className="mt-5 max-w-2xl text-white/70 text-base md:text-lg leading-relaxed">
+              Füge deinen Lebenslauf und eine Stellenanzeige ein. Du bekommst eine klare Analyse:
+              was passt, was fehlt, und wie du ATS-tauglicher wirst. Premium: kompletter Rewrite.
+            </p>
+
+            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+              <Link href="/app">
+                <Button className="w-full sm:w-auto">Kostenlos starten</Button>
+              </Link>
+              <Link href="/#preise">
+                <Button variant="secondary" className="w-full sm:w-auto">
+                  Preise ansehen
+                </Button>
+              </Link>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-white/70">
+              <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                <div className="text-white font-semibold">⚡ Schnell</div>
+                <div className="mt-1">Analyse in Sekunden.</div>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                <div className="text-white font-semibold">🧠 Klar</div>
+                <div className="mt-1">Konkrete Tipps statt BlaBla.</div>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                <div className="text-white font-semibold">🔒 Sicher</div>
+                <div className="mt-1">API-Key nur als Vercel Env-Var.</div>
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* FEATURES */}
+      <section id="features" className="py-14 md:py-20">
+        <Container>
+          <h2 className="text-2xl md:text-3xl font-bold">Was du bekommst</h2>
+          <p className="mt-3 text-white/70 max-w-2xl">
+            Genau die Sachen, die Bewerbungen wirklich verbessern.
           </p>
-        </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-            <label className="text-sm font-medium text-zinc-200">Lebenslauf (Text)</label>
-            <textarea
-              className="mt-2 h-64 w-full resize-none rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-sm outline-none focus:border-zinc-600"
-              placeholder="Hier Lebenslauf einfügen…"
-              value={cvText}
-              onChange={(e) => setCvText(e.target.value)}
-            />
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Card title="Match-Analyse">
+              Welche Anforderungen erfüllst du? Wo sind Lücken? Verständlich als Checkliste.
+            </Card>
+            <Card title="ATS/Keyword-Check">
+              Wie du relevante Begriffe sauber einbaust, ohne Keyword-Spam.
+            </Card>
+            <Card title="Premium Rewrite">
+              Ein vollständiger, moderner Lebenslauf-Text passend zur Stelle.
+            </Card>
           </div>
 
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-            <label className="text-sm font-medium text-zinc-200">Stellenanzeige (Text)</label>
-            <textarea
-              className="mt-2 h-64 w-full resize-none rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-sm outline-none focus:border-zinc-600"
-              placeholder="Hier Stellenanzeige einfügen…"
-              value={jobText}
-              onChange={(e) => setJobText(e.target.value)}
-            />
+          <div className="mt-10">
+            <Link href="/app">
+              <Button>Jetzt testen</Button>
+            </Link>
           </div>
-        </div>
+        </Container>
+      </section>
 
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button
-            onClick={() => callApi("analyze")}
-            disabled={!canRun || loading !== null}
-            className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-zinc-900 disabled:opacity-50"
-          >
-            {loading === "analyze" ? "Analysiere…" : "Analyse starten"}
-          </button>
+      {/* PRICING */}
+      <section id="preise" className="py-14 md:py-20 border-t border-white/10">
+        <Container>
+          <h2 className="text-2xl md:text-3xl font-bold">Preise</h2>
+          <p className="mt-3 text-white/70 max-w-2xl">
+            Starte kostenlos. Premium schalten wir frei, sobald Bezahlung final ist.
+          </p>
 
-          <button
-            onClick={() => callApi("rewrite")}
-            disabled={!canRun || loading !== null}
-            className="rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-semibold text-zinc-100 disabled:opacity-50"
-          >
-            {loading === "rewrite" ? "Optimiere…" : "Lebenslauf komplett optimieren (Premium)"}
-          </button>
-
-          <button
-            onClick={() => {
-              setCvText("");
-              setJobText("");
-              setResult(null);
-            }}
-            className="rounded-lg border border-zinc-800 bg-transparent px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-900"
-          >
-            Leeren
-          </button>
-        </div>
-
-        <div className="mt-8 rounded-xl border border-zinc-800 bg-zinc-900/30 p-4">
-          <h2 className="text-lg font-semibold">Ergebnis</h2>
-
-          {!result && <p className="mt-2 text-sm text-zinc-300">Noch kein Ergebnis. Starte eine Analyse.</p>}
-
-          {result?.error && (
-            <div className="mt-3 rounded-lg border border-red-900/50 bg-red-950/40 p-3 text-sm">
-              <div className="font-semibold">Fehler: {result.error}</div>
-              {result.details && <div className="mt-1 text-zinc-200">{result.details}</div>}
-            </div>
-          )}
-
-          {result && !result.error && result.mode === "analyze" && (
-            <div className="mt-4 space-y-6">
-              <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 p-3">
-                <div className="text-sm text-zinc-300">ATS Score</div>
-                <div className="text-2xl font-bold">{result.ats_score ?? "-"}</div>
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+              <div className="text-white font-semibold">Kostenlos</div>
+              <div className="mt-2 text-3xl font-bold">0 €</div>
+              <ul className="mt-4 space-y-2 text-sm text-white/70">
+                <li>✅ Analyse von Lebenslauf + Stellenanzeige</li>
+                <li>✅ Verbesserungsvorschläge</li>
+                <li>✅ Sofort nutzbar</li>
+              </ul>
+              <div className="mt-6">
+                <Link href="/app">
+                  <Button className="w-full">Kostenlos starten</Button>
+                </Link>
               </div>
-
-              <section>
-                <h3 className="text-sm font-semibold text-zinc-200">Fehlende Keywords</h3>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-zinc-300">
-                  {(result.fehlende_keywords ?? []).map((k, i) => (
-                    <li key={i}>{k}</li>
-                  ))}
-                </ul>
-              </section>
-
-              <section>
-                <h3 className="text-sm font-semibold text-zinc-200">Verbesserungen</h3>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-zinc-300">
-                  {(result.verbesserungen ?? []).map((v, i) => (
-                    <li key={i}>{v}</li>
-                  ))}
-                </ul>
-              </section>
-
-              <section>
-                <h3 className="text-sm font-semibold text-zinc-200">Optimierte Bulletpoints</h3>
-                <div className="mt-2 space-y-3">
-                  {(result.optimierte_bullets ?? []).map((b, i) => (
-                    <div key={i} className="rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-sm">
-                      <div className="text-zinc-400">
-                        <span className="font-semibold text-zinc-200">Alt:</span> {b.alt}
-                      </div>
-                      <div className="mt-2">
-                        <span className="font-semibold text-zinc-200">Neu:</span> {b.neu}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <section>
-                <h3 className="text-sm font-semibold text-zinc-200">Kurzprofil</h3>
-                <p className="mt-2 text-sm text-zinc-300">{result.kurzes_profil}</p>
-              </section>
             </div>
-          )}
 
-          {result && !result.error && result.mode === "rewrite" && (
-            <div className="mt-4">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <div className="text-sm font-semibold text-zinc-200">ATS-optimierter Lebenslauf (Rewrite)</div>
-                <button
-                  onClick={() => {
-                    if (result.rewritten_cv) navigator.clipboard.writeText(result.rewritten_cv);
-                  }}
-                  className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-900"
-                >
-                  Copy
-                </button>
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+              <div className="text-white font-semibold">Premium</div>
+              <div className="mt-2 text-3xl font-bold">Coming soon</div>
+              <ul className="mt-4 space-y-2 text-sm text-white/70">
+                <li>⭐ Kompletter Rewrite (passend zur Stelle)</li>
+                <li>⭐ Struktur/Headline/Profil-Optimierung</li>
+                <li>⭐ Optional: Anschreiben-Entwurf</li>
+              </ul>
+              <div className="mt-6">
+                <Button variant="secondary" className="w-full" disabled>
+                  Premium bald verfügbar
+                </Button>
               </div>
-
-              <pre className="whitespace-pre-wrap rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-sm text-zinc-200">
-                {result.rewritten_cv ?? ""}
-              </pre>
             </div>
-          )}
-        </div>
-      </div>
-    </main>
+          </div>
+        </Container>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="py-14 md:py-20 border-t border-white/10">
+        <Container>
+          <h2 className="text-2xl md:text-3xl font-bold">FAQ</h2>
+
+          <div className="mt-8 space-y-4">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+              <div className="font-semibold">Muss ich mich registrieren?</div>
+              <div className="mt-2 text-white/70 text-sm">
+                Für die kostenlose Analyse: nein. Premium später ggf. mit Login/Bezahlung.
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+              <div className="font-semibold">Sind meine Daten sicher?</div>
+              <div className="mt-2 text-white/70 text-sm">
+                Der API-Key liegt bei Vercel als Environment Variable. Dein Repo bleibt sauber.
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+              <div className="font-semibold">Warum /app?</div>
+              <div className="mt-2 text-white/70 text-sm">
+                Damit die Startseite sauber marketing-/SEO-tauglich bleibt und das Tool getrennt läuft.
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+    </div>
   );
 }
